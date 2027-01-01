@@ -1,0 +1,93 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سباق الفصول</title>
+<meta name="claude:search" content="لعبة سباق سيارات ثلاثية الأبعاد بأربعة فصول ومفترقات طرق. يتفادى اللاعب السيارات ويجمع العملات ويصلح سيارته.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}body{background:#3a2415;color:#fff4dc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+h1{margin:6px;font-size:1.3rem}main{flex:1;min-height:0;width:100%;max-width:600px;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}#h{position:absolute;top:8px;inset-inline:8px;text-align:center;font-weight:700;background:#2a1708cc;padding:8px;border-radius:10px;pointer-events:none}
+nav{display:flex;gap:10px;direction:ltr;padding:6px}button{font:700 1.2rem system-ui;padding:14px 18px;border:0;border-radius:12px;background:#f2a93b;color:#2a1708}
+#w{touch-action:none;line-height:0;cursor:grab}nav{align-items:center}nav button{padding:12px 10px;font-size:1rem}
+</style></head><body><h1>سباق الفصول</h1><main><canvas></canvas><div id="h"></div></main>
+<nav><button id="s">ابدأ</button><div id="w" role="slider" aria-label="عجلة القيادة" tabindex="0"><svg viewBox="0 0 100 100" width="104" height="104" fill="none" stroke="#f2a93b" stroke-width="9"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="10"/><path d="M6 50H40M60 50H94M50 60V94"/></svg></div><button id="f">🔧 20</button><button id="u">⬆️ 30</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const c=document.querySelector('canvas'),R=new THREE.WebGLRenderer({canvas:c,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(0xf4b56a);S.fog=new THREE.Fog(0xf4b56a,30,90);
+const cam=new THREE.PerspectiveCamera(65,1,.1,200);
+S.add(new THREE.HemisphereLight(0xffffff,0x8a5a30,.9));const sun=new THREE.DirectionalLight(0xffe2b0,.6);sun.position.set(5,10,4);S.add(sun);
+function box(w,h,d,col,px,py,pz,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(px,py,pz);p.add(m);return m}
+const ground=box(200,.1,240,0xd9a35b,0,-.1,-80);box(8,.1,240,0x4a4440,0,0,-80);box(.15,.12,240,0xfff4dc,-3.8,0,-80);box(.15,.12,240,0xfff4dc,3.8,0,-80);
+const stripes=[],props=[];
+for(let i=0;i<24;i++)for(const a of[-1.25,1.25])stripes.push(box(.15,.12,2,0xfff4dc,a,.01,-i*5+8));
+for(let i=0;i<20;i++){const g=new THREE.Group(),side=i%2?1:-1;box(.5,2,.5,0x7a4a2a,0,1,0,g);g.top=box(2,2,2,0x6fbf5a,0,2.9,0,g);g.position.set(side*(6+Math.random()*8),0,8-i*6);S.add(g);props.push(g)}
+function car(col){const g=new THREE.Group(),P=(c,n=80)=>new THREE.MeshPhongMaterial({color:c,shininess:n,specular:0x888888});
+const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+function side(pts,w,m){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+const geo=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:3});geo.translate(0,0,-w/2);geo.rotateY(Math.PI/2);return add(geo,m,0,0,0)}
+side([[-1.65,.45],[1.65,.45],[1.7,.8],[1,1],[-1.4,1.02],[-1.7,.85]],1.55,P(col));
+side([[-1,1],[.75,1],[.15,1.5],[-.55,1.52]],1.3,P(0x1d2b3a,150));
+add(new THREE.BoxGeometry(1.25,.07,.7),P(col),0,1.62,.18);
+for(const x of[-.85,.85])for(const z of[-1.1,1.1]){add(new THREE.CylinderGeometry(.42,.42,.32,20),P(0x111111,10),x,.42,z).rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(.22,.22,.34,12),P(0xcccccc),x,.42,z).rotation.z=Math.PI/2}
+for(const x of[-.5,.5]){add(new THREE.BoxGeometry(.4,.14,.08),new THREE.MeshBasicMaterial({color:0xff2a20}),x,.82,1.8);add(new THREE.BoxGeometry(.4,.14,.08),new THREE.MeshBasicMaterial({color:0xfff6c8}),x,.75,-1.8)}
+S.add(g);return g}
+const seasons=[['الربيع',0xa9dcf5,0x79b75a,0xf29ac0,0xffb7d5],['الصيف',0xf4b56a,0xd9a35b,0x3f7d4a,null],['الخريف',0xd9b38c,0x9a7a3a,0xd9661f,0xe0772a],['الشتاء',0xbcd0e0,0xeef4fa,0xdfeaf2,0xffffff]];
+const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:.22}));
+flakes.geometry.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:900},(_,i)=>i%3==1?Math.random()*12:(Math.random()-.5)*40),3));S.add(flakes);
+let si=-1;
+function season(i){si=i;const q=seasons[i];S.background.set(q[1]);S.fog.color.set(q[1]);ground.material.color.set(q[2]);props.forEach(g=>g.top.material.color.set(q[3]));flakes.visible=q[4]!=null;if(q[4]!=null)flakes.material.color.set(q[4])}
+season(0);
+const cross=new THREE.Group();box(60,.14,8,0x4a4440,0,0,0,cross);for(const a of[-2.5,0,2.5])box(1.2,.16,.4,0xfff4dc,a,0,4.6,cross);S.add(cross);cross.visible=false;
+let coins=[],money=0,hp=3,stage=0,level=0,clock=0,next=20,road=1,roadT=0,safe=0,ct=0;
+function coin(n,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.15,16),new THREE.MeshLambertMaterial({color:0xffd21f,emissive:0x6a4c00}));m.rotation.x=Math.PI/2;m.position.set(lanes[n],1,z);S.add(m);coins.push(m)}
+f.onclick=()=>{if(on&&money>=20&&hp<3){money-=20;hp=3}};
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=true;sun.position.set(8,14,6);Object.assign(sun.shadow.camera,{left:-15,right:15,top:10,bottom:-40,far:70});sun.shadow.mapSize.set(1024,1024);
+S.children.filter(o=>o.isMesh&&o.geometry.parameters&&o.geometry.parameters.depth==240).forEach(o=>o.receiveShadow=true);
+for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(12+Math.random()*10,8+Math.random()*12,5),new THREE.MeshLambertMaterial({color:0x8a7a72,flatShading:true}));m.position.set(-85+i*13,2,-95-Math.random()*15);S.add(m)}
+let A,osc,osc2,gain,filt;
+function sound(){if(A){A.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();gain=A.createGain();gain.gain.value=0;filt=A.createBiquadFilter();filt.type='lowpass';filt.frequency.value=500;
+osc=A.createOscillator();osc2=A.createOscillator();osc.type='sawtooth';osc2.type='square';osc.connect(filt);osc2.connect(filt);filt.connect(gain);gain.connect(A.destination);osc.start();osc2.start()}
+function beep(f,len,type){if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+len);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+len)}
+document.addEventListener('visibilitychange',()=>A&&(document.hidden?A.suspend():A.resume()));
+const worlds=[['الأرض',0,0],['القمر',0x05060f,0x9a9aa2],['المريخ',0xc8714a,0xa8482a]];
+function world(k){stage=k;if(!k)return season(Math.floor(clock/300)%4);const q=worlds[k];S.background.set(q[1]);S.fog.color.set(q[1]);ground.material.color.set(q[2]);props.forEach(g=>g.top.material.color.set(q[2]));flakes.visible=k==1;flakes.material.color.set(0xffffff);beep(700,.5,'triangle')}
+const shapes=[[1,1,1],[1.1,1.6,1.4],[1,.8,.95],[.85,1.15,.8]];
+function traffic(){const m=car([0xd9483b,0x2f8f83,0x7a55c7,0x2563c9,0xeeeeee,0x222222][Math.random()*6|0]);m.scale.set(...shapes[Math.random()*4|0]);return m}
+u.onclick=()=>{if(on&&money>=30&&level<3){money-=30;level++;me.children[0].material.color.set([0x2563c9,0xd9483b,0xffd700][level-1]);me.scale.set(1,1-level*.05,1+level*.05);beep(900,.4,'triangle')}};
+const lanes=[-2.5,0,2.5],me=car(0xf2a93b);
+let lane=1,cars=[],score=0,best=0,on=false,t=0,last=0,msg='المس الشاشة لتبدأ';
+try{best=+localStorage.getItem('best')||0}catch(e){}
+const move=d=>spin((Math.max(0,Math.min(2,lane+d))-1)*60);
+function start(){sound();cars.forEach(o=>S.remove(o.m));cars=[];lane=1;me.position.x=0;score=0;t=0;on=true;coins.forEach(m=>S.remove(m));coins=[];money=0;hp=3;stage=0;spin(0);level=0;me.children[0].material.color.set(0xf2a93b);me.scale.set(1,1,1);clock=0;next=20;road=1;roadT=0;safe=0;ct=0;cross.visible=false;season(0)}
+let turn=0,drag=null;
+const spin=a=>{turn=Math.max(-90,Math.min(90,a));w.firstChild.style.transform='rotate('+turn+'deg)';lane=turn<-25?0:turn>25?2:1};
+w.onpointerdown=e=>{drag=e.clientX-turn/1.4;w.setPointerCapture(e.pointerId)};w.onpointermove=e=>{if(drag!=null)spin((e.clientX-drag)*1.4)};w.onpointerup=w.onpointercancel=()=>drag=null;
+s.onclick=start;
+onkeydown=e=>{if(e.key=='ArrowLeft')move(-1);if(e.key=='ArrowRight')move(1)};
+c.onpointerdown=e=>{if(!on)return start();const b=c.getBoundingClientRect();move(e.clientX<b.left+b.width/2?-1:1)};
+function size(){const w=c.clientWidth,ht=c.clientHeight;R.setSize(w,ht,false);cam.aspect=w/ht;cam.fov=w<ht?75:60;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(c);
+function loop(now){const d=Math.min((now-last)/1000||0,.05);last=now;const num=Math.min(20,Math.floor(score/10)+1),v=20+num*1.8;
+if(on){clock+=d;safe-=d;roadT-=d;if(roadT<=0)road=1;
+const k=Math.floor(clock/300)%4;if(k!=si&&!stage)season(k);const st=num>=16?2:num>=11?1:0;if(st!=stage)world(st);
+const p=flakes.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-d*(k==3?2.5:1.5);if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
+ct-=d;if(ct<=0){const n=Math.random()*3|0;for(let i=0;i<(road==0?5:3);i++)coin(n,-70-i*3);ct=road==0?1.6:3}
+next-=d;if(next<=0&&!cross.visible){cross.visible=true;cross.position.z=-90;next=30}
+if(cross.visible){const z=cross.position.z;cross.position.z+=v*d;if(z<0&&cross.position.z>=0){road=lane;roadT=15;if(road==2)hp=Math.min(3,hp+1)}if(cross.position.z>14)cross.visible=false}
+for(const m of coins){m.position.z+=v*d;m.rotation.z+=d*4;if(Math.abs(m.position.x-me.position.x)<1.2+level*.5&&Math.abs(m.position.z)<1.8){money+=road==0?2:1;m.got=1;beep(1200,.15,'sine')}}
+coins=coins.filter(m=>(!m.got&&m.position.z<12)||(S.remove(m),false));
+for(const o of stripes){o.position.z+=v*d;if(o.position.z>12)o.position.z-=120}
+for(const o of props){o.position.z+=v*d;if(o.position.z>12)o.position.z-=120}
+t-=d;if(t<=0){const n=Math.random()*3|0,m=traffic();m.position.set(lanes[n],0,-90);cars.push({m});t=Math.max(.55,1.3-num*.037)*(road==2?1.6:road==0?.8:1)}
+me.position.x+=(lanes[lane]-me.position.x)*Math.min(1,d*12);
+for(const o of cars){if(o.hit){o.m.position.x+=o.side*14*d;o.m.position.z-=12*d;o.m.rotation.y+=o.side*6*d}else o.m.position.z+=v*.75*d;if(on&&!o.hit&&Math.abs(o.m.position.x-me.position.x)<.95*(1+o.m.scale.x)&&Math.abs(o.m.position.z)<1.75*(me.scale.z+o.m.scale.z)){o.hit=o.done=1;o.side=o.m.position.x>=me.position.x?1:-1;beep(70,.5,'sawtooth');safe=1.5;hp--;if(hp<=0){on=false;msg='اصطدمت! المس للإعادة';best=Math.max(best,score);try{localStorage.setItem('best',best)}catch(e){}s.textContent='أعد السباق'}}
+if(o.m.position.z>4&&!o.done){o.done=1;score++;if(score>=200){on=false;msg='مبروك! أنهيت المراحل العشرين';best=score;try{localStorage.setItem('best',best)}catch(e){}}else if(score%10==0)beep(900,.4,'triangle')}}
+cars=cars.filter(o=>o.m.position.z<14&&Math.abs(o.m.position.x)<30||(S.remove(o.m),false))}
+cam.position.set(me.position.x*.6+(on&&safe>1.1?Math.sin(now*.07)*.25:0),4.2,7.5);cam.lookAt(me.position.x*.6,1,-6);
+const left=Math.ceil(300-clock%300);
+h.textContent=on?(stage?worlds[stage][0]:seasons[si][0]+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))+' | مرحلة '+num+'/20'+' | 🪙'+money+' | '+'❤️'.repeat(Math.max(0,hp))+' | النقاط '+score+(cross.visible&&cross.position.z<0?' — مفترق! يسار: عملات، وسط: عادي، يمين: ورشة':''):msg;
+me.visible=safe<=0||Math.floor(safe*10)%2==0;
+if(A){const rpm=55+((v*3)%35)+(v-22);osc.frequency.setTargetAtTime(rpm,A.currentTime,.05);osc2.frequency.setTargetAtTime(rpm*.5,A.currentTime,.05);filt.frequency.value=400+v*10;gain.gain.setTargetAtTime(on?.09:0,A.currentTime,.1)}
+me.rotation.y=(me.position.x-lanes[lane])*.08;R.render(S,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
